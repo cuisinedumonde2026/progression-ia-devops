@@ -50,8 +50,8 @@ export default function ProjectsPage() {
                 defaultValue={p.repoUrl ?? ''}
                 placeholder="Lien GitHub"
                 type="url"
-                className={input}
-                onBlur={(e) => e.target.value !== (p.repoUrl ?? '') && e.target.reportValidity() && update(p, { repoUrl: e.target.value || null })}
+                className={`${input} invalid:border-rose-500`}
+                onBlur={(e) => e.target.value !== (p.repoUrl ?? '') && e.target.checkValidity() && update(p, { repoUrl: e.target.value || null })}
               />
             </div>
             <div className="mt-3 flex justify-between text-sm">
