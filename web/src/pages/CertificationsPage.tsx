@@ -66,7 +66,7 @@ function CertificationCard({ info, cert }: { info: CertificationInfo; cert?: Cer
                     {formatDate(a.date)} · {a.kind === 'mock' ? 'Examen blanc' : 'Examen officiel'} ·{' '}
                     <span className={a.score >= 70 ? 'text-emerald-400' : 'text-amber-400'}>{a.score} %</span>
                   </span>
-                  <button className={dangerLink} onClick={() => attempt.mutate({ id: cert.id, index })}>
+                  <button className={dangerLink} disabled={attempt.isPending} onClick={() => attempt.mutate({ id: cert.id, index })}>
                     Supprimer
                   </button>
                 </li>
