@@ -1,0 +1,42 @@
+# Production uniquement. Variables dans .env (non versionné, voir deploy/README.md).
+services:
+  web:
+    image: ghcr.io/cuisinedumonde2026/progression-web:${TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-8081}:80"
+    depends_on:
+      - api
+
+  api:
+    image: ghcr.io/cuisinedumonde2026/progression-api:${TAG:-latest}
+    restart: unless-stopped
+    environment:
+      APP_SECRET: ${APP_SECRET:?APP_SECRET manquant}
+      JWT_PASSPHRASE: ${JWT_PASSPHRASE:?JWT_PASSPHRASE manquant}
+      DEFAULT_URI: ${SITE_URL:-http://localhost}
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@database:5432/progression?serverVersion=16&charset=utf8
+      SYMFONY_TRUSTED_PROXIES: 172.16.0.0/12
+    volumes:
+      - ./jwt:/app/config/jwt
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: progression
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "app", "-d", "progression"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db_data:
