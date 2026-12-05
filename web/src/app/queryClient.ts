@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query'
+import { useAuthStore } from '@/features/auth/store'
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -8,4 +9,9 @@ export const queryClient = new QueryClient({
       retry: 1,
     },
   },
+})
+
+// Private data must not survive a sign-out or an expired session.
+useAuthStore.subscribe((state, previous) => {
+  if (previous.token && !state.token) queryClient.clear()
 })

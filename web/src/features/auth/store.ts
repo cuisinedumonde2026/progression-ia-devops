@@ -24,3 +24,8 @@ export const useAuthStore = create<AuthState>()(
     { name: 'auth' },
   ),
 )
+
+// Keep tabs in sync: a refresh token is single-use, so every tab must use the latest one.
+window.addEventListener('storage', (e) => {
+  if (e.key === 'auth') useAuthStore.persist.rehydrate()
+})

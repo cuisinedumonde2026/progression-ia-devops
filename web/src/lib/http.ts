@@ -14,17 +14,21 @@ http.interceptors.request.use((config) => {
 let refreshing: Promise<string | null> | null = null
 
 function refreshAccessToken(): Promise<string | null> {
-  const { refreshToken, setTokens, clear } = useAuthStore.getState()
+  const { refreshToken } = useAuthStore.getState()
   if (!refreshToken) return Promise.resolve(null)
+  // Ignore the outcome if the session changed meanwhile (sign-out, or another tab refreshed).
+  const unchanged = () => useAuthStore.getState().refreshToken === refreshToken
 
   refreshing ??= http
     .post<AuthTokens>('/api/auth/refresh', { refresh_token: refreshToken })
     .then(({ data }) => {
-      setTokens(data)
+      if (!unchanged()) return useAuthStore.getState().token
+      useAuthStore.getState().setTokens(data)
       return data.token
     })
     .catch(() => {
-      clear()
+      if (!unchanged()) return useAuthStore.getState().token
+      useAuthStore.getState().clear()
       return null
     })
     .finally(() => {
