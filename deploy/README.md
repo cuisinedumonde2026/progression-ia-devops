@@ -18,9 +18,9 @@ chmod 600 .env
 
 # Clés JWT (protégées par JWT_PASSPHRASE)
 . ./.env
-openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -aes256 -pass "pass:$JWT_PASSPHRASE" -out jwt/private.pem
-openssl pkey -in jwt/private.pem -passin "pass:$JWT_PASSPHRASE" -pubout -out jwt/public.pem
-chmod 644 jwt/*.pem
+export JWT_PASSPHRASE
+(umask 077 && openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -aes256 -pass env:JWT_PASSPHRASE -out jwt/private.pem)
+openssl pkey -in jwt/private.pem -passin env:JWT_PASSPHRASE -pubout -out jwt/public.pem
 ```
 
 Si les paquets GHCR sont privés : `docker login ghcr.io` avec un jeton GitHub limité à `read:packages`.
@@ -42,6 +42,7 @@ Dans GitHub, **Settings → Secrets and variables → Actions** :
 | Secret | `DEPLOY_HOST` | adresse du serveur |
 | Secret | `DEPLOY_USER` | utilisateur SSH (membre du groupe `docker`) |
 | Secret | `DEPLOY_SSH_KEY` | clé privée SSH dédiée au déploiement |
+| Secret | `DEPLOY_KNOWN_HOSTS` | empreinte du serveur : sortie de `ssh-keyscan <hôte>`, vérifiée avec `ssh-keygen -lf` contre `/etc/ssh/ssh_host_*.pub` du serveur |
 | Variable | `DEPLOY_PATH` | dossier sur le serveur (défaut `~/progression`) |
 | Variable | `DEPLOY_ENABLED` | `true` |
 
