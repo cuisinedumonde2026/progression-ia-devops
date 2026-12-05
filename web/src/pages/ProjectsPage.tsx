@@ -51,7 +51,7 @@ export default function ProjectsPage() {
                 placeholder="Lien GitHub"
                 type="url"
                 className={input}
-                onBlur={(e) => e.target.value !== (p.repoUrl ?? '') && update(p, { repoUrl: e.target.value || null })}
+                onBlur={(e) => e.target.value !== (p.repoUrl ?? '') && e.target.reportValidity() && update(p, { repoUrl: e.target.value || null })}
               />
             </div>
             <div className="mt-3 flex justify-between text-sm">
