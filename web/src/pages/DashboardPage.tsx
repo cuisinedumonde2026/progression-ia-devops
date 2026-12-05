@@ -3,7 +3,7 @@ import { TRACKS, certificationInfo } from '@/content/curriculum'
 import { useMe } from '@/features/auth/api'
 import { certifications, sessions, useProgress } from '@/features/tracking/api'
 import { nextItems, trackProgress, weekMinutes } from '@/features/tracking/stats'
-import { formatDate, formatMinutes, streak } from '@/lib/dates'
+import { formatDate, formatMinutes, streak, today } from '@/lib/dates'
 import { Card, PageTitle, ProgressBar, TRACK_COLORS, TRACK_LABELS } from '@/components/ui'
 
 export default function DashboardPage() {
@@ -15,7 +15,7 @@ export default function DashboardPage() {
   const week = weekMinutes(sessionList)
   const goal = (me?.weeklyGoalHours ?? 15) * 60
   const days = streak(sessionList.map((s) => s.date))
-  const upcoming = certs.filter((c) => c.status !== 'passed' && c.targetDate).sort((a, b) => a.targetDate!.localeCompare(b.targetDate!))
+  const upcoming = certs.filter((c) => c.status !== 'passed' && c.targetDate && c.targetDate >= today()).sort((a, b) => a.targetDate!.localeCompare(b.targetDate!))
 
   return (
     <div className="space-y-4">
