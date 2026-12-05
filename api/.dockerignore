@@ -1,0 +1,13 @@
+.git
+.github
+.phpunit.cache
+.env.local
+.env.*.local
+.env.dev
+.env.test
+config/jwt/*.pem
+tests
+var
+vendor
+docker-compose*.yml
+*.md
