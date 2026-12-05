@@ -58,9 +58,15 @@ const resource = <T extends WithId>(key: string, url: string) => ({
   useSave: () => {
     const qc = useQueryClient()
     return useMutation({
+      // Edits are sent one after another, each merged onto the latest cached version.
+      scope: { id: key },
       mutationFn: ({ id, ...body }: Body<T>) =>
         (id ? http.put<T>(`${url}/${id}`, body) : http.post<T>(url, body)).then((r) => r.data),
+      onMutate: (body) => {
+        if (body.id) qc.setQueryData<T[]>([key], (list = []) => list.map((x) => (x.id === body.id ? { ...x, ...body } : x)))
+      },
       onSuccess: (saved) => qc.setQueryData<T[]>([key], (list = []) => upsert(list, saved)),
+      onError: () => qc.invalidateQueries({ queryKey: [key] }),
     })
   },
   useRemove: () => {
@@ -79,6 +85,11 @@ export const sessions = resource<StudySession>('sessions', '/api/sessions')
 export const projects = resource<Project>('projects', '/api/projects')
 export const certifications = resource<Certification>('certifications', '/api/certifications')
 export const applications = resource<JobApplication>('applications', '/api/applications')
+
+export const useLatest = <T extends WithId>(key: string) => {
+  const qc = useQueryClient()
+  return (item: T) => qc.getQueryData<T[]>([key])?.find((x) => x.id === item.id) ?? item
+}
 
 export const useAttempt = () => {
   const qc = useQueryClient()

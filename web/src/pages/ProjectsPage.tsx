@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react'
 import type { TrackId } from '@/content/curriculum'
-import { projects, type Project, type ProjectStatus } from '@/features/tracking/api'
+import { projects, useLatest, type Project, type ProjectStatus } from '@/features/tracking/api'
 import { button, Card, dangerLink, Field, input, PageTitle, TRACK_LABELS } from '@/components/ui'
 import { errorMessage } from '@/lib/errors'
 
@@ -10,7 +10,8 @@ export default function ProjectsPage() {
   const { data: list = [] } = projects.useList()
   const save = projects.useSave()
   const remove = projects.useRemove()
-  const update = (p: Project, changes: Partial<Project>) => save.mutate({ ...p, ...changes })
+  const latest = useLatest<Project>('projects')
+  const update = (p: Project, changes: Partial<Project>) => save.mutate({ ...latest(p), ...changes })
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -72,7 +73,7 @@ export default function ProjectsPage() {
       <Card title="Projet personnel">
         <form onSubmit={submit} className="grid gap-3 md:grid-cols-3">
           <Field label="Titre">
-            <input name="title" required maxLength={150} className={input} />
+            <input name="title" required maxLength={120} className={input} />
           </Field>
           <Field label="Voie">
             <select name="track" className={input}>
