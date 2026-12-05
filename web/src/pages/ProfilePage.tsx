@@ -36,7 +36,7 @@ export default function ProfilePage() {
             <input name="displayName" defaultValue={me.displayName ?? ''} maxLength={60} className={input} />
           </Field>
           <Field label="Heures par semaine">
-            <input name="weeklyGoalHours" type="number" min={1} max={80} defaultValue={me.weeklyGoalHours} className={input} />
+            <input name="weeklyGoalHours" type="number" required min={1} max={80} defaultValue={me.weeklyGoalHours} className={input} />
           </Field>
           <div className="flex items-end gap-3">
             <button className={button} disabled={update.isPending}>
@@ -44,6 +44,7 @@ export default function ProfilePage() {
             </button>
             {update.isSuccess && <span className="text-sm text-emerald-400">Enregistré</span>}
           </div>
+          {update.isError && <p className="text-sm text-rose-400 md:col-span-3">{errorMessage(update.error)}</p>}
         </form>
       </Card>
       <Card title="Mot de passe">
