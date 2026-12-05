@@ -13,21 +13,34 @@ http.interceptors.request.use((config) => {
 
 let refreshing: Promise<string | null> | null = null
 
+const accountOf = (jwt: string): string | undefined => {
+  try {
+    return JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).username
+  } catch {
+    return undefined
+  }
+}
+
 function refreshAccessToken(): Promise<string | null> {
-  const { refreshToken } = useAuthStore.getState()
+  const { token, refreshToken } = useAuthStore.getState()
   if (!refreshToken) return Promise.resolve(null)
   // Ignore the outcome if the session changed meanwhile (sign-out, or another tab refreshed).
   const unchanged = () => useAuthStore.getState().refreshToken === refreshToken
+  // A request is only replayed with a token of the account that sent it.
+  const sameAccountToken = () => {
+    const current = useAuthStore.getState().token
+    return current && token && accountOf(current) === accountOf(token) ? current : null
+  }
 
   refreshing ??= http
     .post<AuthTokens>('/api/auth/refresh', { refresh_token: refreshToken })
     .then(({ data }) => {
-      if (!unchanged()) return useAuthStore.getState().token
+      if (!unchanged()) return sameAccountToken()
       useAuthStore.getState().setTokens(data)
       return data.token
     })
     .catch(() => {
-      if (!unchanged()) return useAuthStore.getState().token
+      if (!unchanged()) return sameAccountToken()
       useAuthStore.getState().clear()
       return null
     })
