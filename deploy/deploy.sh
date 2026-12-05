@@ -15,22 +15,24 @@ up() {
 }
 
 healthy() {
+    # Un tag SHA doit être celui renvoyé par l'API ; `latest` n'a pas de SHA connu d'avance.
+    expected="\"version\":\"$1\""
+    [ "$1" = latest ] && expected='"status":"ok"'
     for _ in 1 2 3 4 5 6 7 8 9 10; do
-        curl -fsS "http://127.0.0.1:${HTTP_PORT:-8081}/api/health" | grep -q "\"$1\"" && return 0
+        curl -fsS "http://127.0.0.1:${HTTP_PORT:-8081}/api/health" | grep -q "$expected" && return 0
         sleep 3
     done
     return 1
 }
 
 up "$TAG"
-$COMPOSE exec -T api php bin/console doctrine:migrations:migrate -n --allow-no-migration
 
-if healthy "$TAG"; then
+if $COMPOSE exec -T api php bin/console doctrine:migrations:migrate -n --allow-no-migration && healthy "$TAG"; then
     echo "$TAG" > .tag
     docker image prune -f > /dev/null
     echo "Déployé : $TAG"
 else
-    echo "Échec du contrôle de santé, retour à $PREVIOUS" >&2
+    echo "Échec des migrations ou du contrôle de santé, retour à $PREVIOUS" >&2
     up "$PREVIOUS"
     exit 1
 fi
