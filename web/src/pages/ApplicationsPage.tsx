@@ -45,10 +45,10 @@ export default function ApplicationsPage() {
       <Card title="Nouvelle candidature">
         <form onSubmit={submit} className="grid gap-3 md:grid-cols-3">
           <Field label="Entreprise">
-            <input name="company" required maxLength={150} className={input} />
+            <input name="company" required maxLength={120} className={input} />
           </Field>
           <Field label="Poste">
-            <input name="position" required maxLength={150} className={input} />
+            <input name="position" required maxLength={120} className={input} />
           </Field>
           <Field label="Voie">
             <select name="track" className={input}>
